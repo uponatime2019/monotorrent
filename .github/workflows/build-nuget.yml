@@ -12,6 +12,7 @@ jobs:
     runs-on: windows-latest
     permissions:
       contents: write
+      id-token: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -31,6 +32,12 @@ jobs:
           $version = $version.Trim()
           echo "version=$version" >> $env:GITHUB_OUTPUT
 
+      - name: NuGet login (OIDC)
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: new01bie
+
       - name: Upload to NuGet
         run: |
           $nupkg = Get-ChildItem -Recurse -Filter "MonoTorrent_LatestFromOrigin.*.nupkg" | Where-Object { $_.Name -notlike "*.snupkg" } | Select-Object -First 1
@@ -42,7 +49,7 @@ jobs:
           }
         shell: pwsh
         env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
