@@ -250,6 +250,12 @@ namespace MonoTorrent.PiecePicking
             return GetStandardRequest (peer, available, startIndex, endIndex, requests);
         }
 
+        public void Reset ()
+        {
+            if (TorrentData != null)
+                Requests = new PickedPieces (TorrentData.PieceCount);
+        }
+
         public bool ValidatePiece (IRequester peer, PieceSegment request, out bool pieceComplete, HashSet<IRequester> peersInvolved)
         {
             if (Requests == null || !Requests.TryGetValue (request.PieceIndex, out Piece? primaryPiece)) {
